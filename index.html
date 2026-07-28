@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מסע בזמן הדקדוקי — Grammar Time Quest</title>
+<style>
+/* ============================================================
+   מסע בזמן הדקדוקי — Grammar Time Quest
+   קובץ יחיד, ללא תלויות חיצוניות
+   ============================================================ */
+
+:root{
+  --simple:#ffb703;      /* Present Simple  — צהוב/שמש */
+  --simple-d:#c98600;
+  --cont:#4cc9f0;        /* Present Continuous — תכלת */
+  --cont-d:#2494b8;
+  --perf:#b388ff;        /* Present Perfect — סגול */
+  --perf-d:#7c4dff;
+  --bg:#070b20;
+  --bg2:#111a3f;
+  --card:#18204a;
+  --card2:#212b60;
+  --line:#33407e;
+  --txt:#eef2ff;
+  --dim:#a4b0e0;
+  --ok:#37e29a;
+  --bad:#ff6b81;
+  --gold:#ffd166;
+  --r:18px;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;
+  background:radial-gradient(ellipse at 50% -10%, #223070 0%, var(--bg2) 35%, var(--bg) 75%);
+  background-attachment:fixed;
+  color:var(--txt);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.55;
+}
+
+/* ---------- כוכבים ברקע ---------- */
+#stars,#stars2{position:fixed;inset:0;pointer-events:none;z-index:0}
+#stars{
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 18%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 78% 12%, #cfe0ff, transparent),
+    radial-gradient(1.8px 1.8px at 33% 68%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 62% 82%, #ffe9b0, transparent),
+    radial-gradient(1.5px 1.5px at 88% 55%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 8% 88%, #b9d4ff, transparent),
+    radial-gradient(1.7px 1.7px at 50% 35%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 22% 45%, #fff, transparent);
+  opacity:.75;animation:twinkle 5s ease-in-out infinite alternate;
+}
+#stars2{
+  background-image:
+    radial-gradient(1.1px 1.1px at 42% 25%, #fff, transparent),
+    radial-gradient(1.1px 1.1px at 70% 62%, #fff, transparent),
+    radial-gradient(1.1px 1.1px at 18% 72%, #fff, transparent),
+    radial-gradient(1.1px 1.1px at 92% 30%, #fff, transparent);
+  opacity:.5;animation:twinkle 7s 1s ease-in-out infinite alternate;
+}
+@keyframes twinkle{from{opacity:.28}to{opacity:.9}}
+
+/* ---------- מבנה כללי ---------- */
+#hud{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:8px;
+  padding:10px 14px;
+  background:rgba(7,11,32,.82);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+#hud .spacer{flex:1}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:999px;
+  padding:7px 14px;font-weight:700;font-size:15px;white-space:nowrap;
+}
+.pill.crystal{border-color:#4a7dff;box-shadow:0 0 14px rgba(74,125,255,.35)}
+.iconbtn{
+  width:42px;height:42px;flex:0 0 auto;
+  display:grid;place-items:center;
+  font-size:19px;cursor:pointer;
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:14px;color:var(--txt);
+  transition:transform .12s, filter .12s;
+}
+.iconbtn:hover{filter:brightness(1.25)}
+.iconbtn:active{transform:scale(.92)}
+
+#app{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:16px 14px 150px}
+
+.screen{animation:fadeUp .32s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+h1{font-size:clamp(26px,7vw,40px);margin:.2em 0;line-height:1.15}
+h2{font-size:clamp(21px,5.5vw,28px);margin:.2em 0 .4em}
+.sub{color:var(--dim);font-size:16px;margin:0 0 18px}
+
+.card{
+  background:linear-gradient(180deg,rgba(33,43,96,.92),rgba(24,32,74,.92));
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:18px;margin:14px 0;
+}
+.center{text-align:center}
+
+/* ---------- כפתורים ---------- */
+.btn{
+  display:block;width:100%;min-height:56px;
+  padding:15px 18px;margin:10px 0;
+  font-size:19px;font-weight:800;font-family:inherit;
+  color:#0b1026;cursor:pointer;
+  background:linear-gradient(180deg,#ffe07a,var(--gold));
+  border:none;border-bottom:4px solid #c9a02f;border-radius:16px;
+  transition:transform .1s, filter .15s;
+}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(3px);border-bottom-width:1px}
+.btn.ghost{
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  color:var(--txt);border:1px solid var(--line);border-bottom:3px solid #0e1740;
+}
+.btn.small{min-height:46px;font-size:16px;padding:11px 16px;width:auto;display:inline-block;margin:6px 4px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
+.btn.simple{background:linear-gradient(180deg,#ffd166,var(--simple));border-bottom-color:var(--simple-d)}
+.btn.cont{background:linear-gradient(180deg,#8fe1ff,var(--cont));border-bottom-color:var(--cont-d)}
+.btn.perf{background:linear-gradient(180deg,#d3b6ff,var(--perf));border-bottom-color:var(--perf-d);color:#160b2e}
+
+/* ---------- טקסט אנגלי (LTR בתוך עמוד RTL) ---------- */
+.en{direction:ltr;text-align:center;unicode-bidi:isolate}
+/* צמד עיגול־צבע + שם זמן: חייב להיות מבודד, אחרת ה־bidi מפריד ביניהם */
+.tkey{display:inline-block;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}
+
+/* ---------- מסך פתיחה ---------- */
+.hero{text-align:center;padding:14px 0 4px}
+.ship-wrap{position:relative;display:inline-block;animation:float 3.4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.title-gradient{
+  background:linear-gradient(90deg,var(--simple),var(--cont) 50%,var(--perf));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* ---------- מפת המסע ---------- */
+.station{
+  display:flex;align-items:center;gap:14px;
+  width:100%;text-align:right;
+  padding:16px;margin:12px 0;cursor:pointer;
+  background:linear-gradient(180deg,rgba(33,43,96,.95),rgba(24,32,74,.95));
+  border:2px solid var(--line);border-radius:var(--r);
+  color:var(--txt);font-family:inherit;
+  transition:transform .12s,border-color .15s,box-shadow .15s;
+}
+.station:hover:not(.locked){transform:translateX(-5px)}
+.station.s1{border-color:var(--simple);box-shadow:0 0 20px rgba(255,183,3,.18)}
+.station.s2{border-color:var(--cont);box-shadow:0 0 20px rgba(76,201,240,.18)}
+.station.s3{border-color:var(--perf);box-shadow:0 0 20px rgba(179,136,255,.18)}
+.station.locked{opacity:.5;cursor:not-allowed;border-color:var(--line)!important;box-shadow:none!important}
+.station .emo{font-size:38px;flex:0 0 auto;filter:drop-shadow(0 0 8px rgba(255,255,255,.25))}
+.station .txt{flex:1;min-width:0}
+.station .name{font-size:19px;font-weight:800}
+.station .tense{font-size:13px;color:var(--dim);direction:ltr;text-align:right}
+.station .status{font-size:22px;flex:0 0 auto}
+
+/* ---------- שאלות ---------- */
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.bar{flex:1;height:12px;background:#0e1740;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.bar > i{display:block;height:100%;width:0;border-radius:999px;transition:width .35s ease}
+.bar.simple > i{background:linear-gradient(90deg,#ffe07a,var(--simple))}
+.bar.cont > i{background:linear-gradient(90deg,#a5e8ff,var(--cont))}
+.bar.perf > i{background:linear-gradient(90deg,#d9c2ff,var(--perf))}
+.qcount{font-size:14px;color:var(--dim);font-weight:700;white-space:nowrap}
+
+.sentence{
+  font-size:clamp(22px,5.6vw,30px);font-weight:800;
+  padding:18px 10px;margin:6px 0 4px;
+  letter-spacing:.3px;
+}
+.blank{
+  display:inline-block;min-width:88px;
+  border-bottom:4px dashed var(--gold);
+  color:var(--gold);
+}
+.scene{font-size:60px;text-align:center;margin:6px 0;line-height:1.3}
+.scene.live{animation:wiggle 1.05s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-7deg) scale(1)}50%{transform:rotate(7deg) scale(1.1)}}
+.ba{display:flex;align-items:center;justify-content:center;gap:14px;font-size:44px;margin:10px 0}
+.ba .arrow{font-size:26px;color:var(--dim)}
+.ba .after{opacity:0;transform:scale(.5);transition:opacity .4s,transform .4s}
+.ba.done .after{opacity:1;transform:scale(1)}
+.ba.done .before{opacity:.35;filter:grayscale(1)}
+
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.opt{
+  width:100%;min-height:56px;padding:14px 16px;
+  font-size:20px;font-weight:700;font-family:inherit;color:var(--txt);
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:2px solid var(--line);border-radius:15px;cursor:pointer;
+  transition:transform .1s,border-color .15s,background .15s;
+}
+.opt:hover:not(:disabled){border-color:#6b81e0;transform:translateY(-2px)}
+.opt:active:not(:disabled){transform:scale(.98)}
+.opt.correct{border-color:var(--ok);background:linear-gradient(180deg,#1d6b52,#134a39);animation:pop .35s ease}
+.opt.wrong{border-color:var(--bad);background:linear-gradient(180deg,#6b2233,#4a1725);animation:shake .38s}
+.opt:disabled{cursor:default;opacity:.85}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+/* ---------- בניית משפט מצ'יפים ---------- */
+.slot{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;
+  min-height:70px;padding:12px;margin:10px 0;
+  border:2px dashed var(--line);border-radius:15px;background:rgba(14,23,64,.6);
+  direction:ltr;
+}
+.slot:empty::after{content:"בנו כאן את המשפט…";direction:rtl;color:var(--dim);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;direction:ltr}
+.chip{
+  padding:11px 17px;font-size:19px;font-weight:800;font-family:inherit;color:var(--txt);
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:2px solid #5a6bc4;border-radius:13px;cursor:pointer;
+  transition:transform .1s,filter .15s;
+}
+.chip:hover{filter:brightness(1.2)}
+.chip:active{transform:scale(.94)}
+.chip.used{opacity:.25;pointer-events:none}
+.chip.inslot{border-color:var(--gold)}
+
+/* ---------- מיני־בוס ---------- */
+.timer{
+  display:flex;align-items:center;gap:10px;
+  font-size:26px;font-weight:900;justify-content:center;margin:4px 0 10px;
+}
+.timer .t{font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.timer.warn{color:var(--bad);animation:pulse .6s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+.bosscard{
+  padding:16px;margin:10px 0;border-radius:15px;cursor:pointer;font-family:inherit;
+  font-size:clamp(17px,4.4vw,21px);font-weight:700;color:var(--txt);width:100%;
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:2px solid var(--line);
+  transition:transform .12s,border-color .15s,box-shadow .15s;
+}
+.bosscard.sel{border-color:var(--gold);box-shadow:0 0 22px rgba(255,209,102,.5);transform:scale(1.02)}
+.bosscard.gone{display:none}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:9px;margin-top:14px}
+.box{
+  padding:14px 6px;border-radius:15px;cursor:pointer;font-family:inherit;
+  font-size:15px;font-weight:800;color:var(--txt);text-align:center;min-height:86px;
+  background:rgba(14,23,64,.75);border:3px dashed var(--line);
+  transition:transform .12s,filter .15s;
+}
+.box .cnt{display:block;font-size:13px;color:var(--dim);font-weight:700;margin-top:4px}
+.box.b-simple{border-color:var(--simple)}
+.box.b-cont{border-color:var(--cont)}
+.box.b-perf{border-color:var(--perf)}
+.box.b-ok{border-color:var(--ok)}
+.box.b-no{border-color:var(--bad)}
+.box.hot{filter:brightness(1.45);transform:scale(1.04)}
+.box.flash-ok{animation:flashok .45s}
+.box.flash-bad{animation:flashbad .45s}
+@keyframes flashok{50%{background:rgba(55,226,154,.35)}}
+@keyframes flashbad{50%{background:rgba(255,107,129,.35)}}
+
+/* ---------- חנות ---------- */
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tab{
+  flex:1;padding:12px;border-radius:14px;cursor:pointer;font-family:inherit;
+  font-size:16px;font-weight:800;color:var(--dim);
+  background:var(--card);border:1px solid var(--line);
+}
+.tab.on{color:#0b1026;background:linear-gradient(180deg,#ffe07a,var(--gold));border-color:transparent}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.item{
+  padding:14px 10px;border-radius:15px;text-align:center;
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:2px solid var(--line);
+}
+.item.owned{border-color:var(--ok)}
+.item.on{border-color:var(--gold);box-shadow:0 0 18px rgba(255,209,102,.35)}
+.item .ico{font-size:36px}
+.item .nm{font-weight:800;font-size:15px;margin:6px 0 2px}
+.item .pr{font-size:14px;color:var(--gold);font-weight:800}
+.item button{
+  margin-top:8px;width:100%;padding:9px;border-radius:11px;cursor:pointer;
+  font-family:inherit;font-size:14px;font-weight:800;
+  background:linear-gradient(180deg,#ffe07a,var(--gold));color:#0b1026;border:none;
+}
+.item button.off{background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+.item button:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---------- גימי ---------- */
+#gimmy{
+  position:fixed;bottom:0;right:0;left:0;z-index:30;
+  display:flex;align-items:flex-end;gap:10px;
+  max-width:760px;margin:0 auto;padding:0 14px 12px;
+  pointer-events:none;
+}
+#gimmy .bot{
+  position:relative;flex:0 0 auto;font-size:44px;line-height:1;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.6));
+  animation:bob 2.4s ease-in-out infinite;
+}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#gimmy .hat{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:26px}
+#gimmy .bubble{
+  flex:1;min-width:0;
+  background:linear-gradient(180deg,#2b3781,#1b2456);
+  border:2px solid #5a6bc4;border-radius:18px 18px 4px 18px;
+  padding:12px 15px;font-size:16px;font-weight:600;
+  box-shadow:0 6px 22px rgba(0,0,0,.55);
+  animation:fadeUp .3s ease both;
+}
+#gimmy .bubble b{color:var(--gold)}
+#gimmy .bubble .eng{direction:ltr;unicode-bidi:isolate;display:inline-block;color:#9fe8ff;font-weight:800}
+#gimmy.hide{display:none}
+
+/* ---------- שונות ---------- */
+.rule{
+  border-right:5px solid var(--gold);
+  background:rgba(255,209,102,.1);
+  padding:12px 14px;border-radius:12px;margin:12px 0;font-size:16px;
+}
+.rule.s{border-color:var(--simple);background:rgba(255,183,3,.1)}
+.rule.c{border-color:var(--cont);background:rgba(76,201,240,.1)}
+.rule.p{border-color:var(--perf);background:rgba(179,136,255,.1)}
+.big{font-size:64px;text-align:center;margin:8px 0}
+.stat{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px dashed var(--line);font-size:16px}
+.stat:last-child{border:none}
+.stat b{color:var(--gold)}
+.gain{
+  position:fixed;left:50%;top:34%;transform:translateX(-50%);
+  font-size:34px;font-weight:900;color:var(--gold);z-index:50;pointer-events:none;
+  text-shadow:0 0 18px rgba(255,209,102,.8);
+  animation:rise 1s ease-out forwards;
+}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}25%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+.note{font-size:13px;color:var(--dim);text-align:center;margin-top:10px}
+.speaker{
+  display:inline-grid;place-items:center;width:40px;height:40px;
+  border-radius:12px;cursor:pointer;font-size:18px;
+  background:var(--card2);border:1px solid var(--line);color:var(--txt);
+}
+.medal{font-size:80px;text-align:center;animation:pop .6s ease}
+
+@media (max-width:420px){
+  #app{padding:12px 10px 150px}
+  .sentence{padding:12px 4px}
+  .opt{font-size:18px;min-height:52px}
+  #gimmy .bot{font-size:36px}
+  #gimmy .bubble{font-size:15px;padding:10px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="stars2"></div>
+
+<header id="hud">
+  <button class="iconbtn" id="btnHome" title="חזרה למפה">🗺️</button>
+  <span class="pill crystal">💎 <span id="crystalCount">0</span></span>
+  <span class="spacer"></span>
+  <button class="iconbtn" id="btnShop" title="חנות">🛍️</button>
+  <button class="iconbtn" id="btnSound" title="קול">🔊</button>
+  <button class="iconbtn" id="btnSet" title="הגדרות">⚙️</button>
+</header>
+
+<main id="app"></main>
+
+<div id="gimmy" class="hide">
+  <div class="bot"><span class="hat" id="gimmyHat"></span>🤖</div>
+  <div class="bubble" id="gimmyText"></div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   CONTENT — מאגר התוכן הלימודי
+   ============================================================ */
+
+const STAGES = [
+  { key:"simple", cls:"simple", btn:"simple", box:"b-simple", emo:"👽",
+    name:"תחנת ההרגלים", tense:"Present Simple", color:"var(--simple)",
+    story:"החייזר ליאו הגיע לכדור הארץ 👽 והוא ממש סקרן: מה בני אדם עושים <b>כל יום</b>? עזרו לו להבין!",
+    rule:"רואים <span class='eng'>every day, always, usually, never</span>? זה הזמן של ההרגלים! הפועל נשאר <b>רגיל</b> — ורק אחרי <span class='eng'>he / she / it</span> מוסיפים לו <b>s</b>. ✨" },
+  { key:"continuous", cls:"cont", btn:"cont", box:"b-cont", emo:"💃",
+    name:"בלגן בלייב!", tense:"Present Continuous", color:"var(--cont)",
+    story:"מכונת הזמן נחתה בעיר שבה כולם עושים משהו <b>ברגע זה ממש</b> — והמסכים נתקעו! 📺 תקנו אותם!",
+    rule:"רואים <span class='eng'>now, right now, at the moment</span> או <span class='eng'>Look!</span>? צריך <b>שניים</b>: <span class='eng'>am / is / are</span> + פועל עם <b>ing</b>. 🏃" },
+  { key:"perfect", cls:"perf", btn:"perf", box:"b-perf", emo:"✨",
+    name:"חדר התוצאות", tense:"Present Perfect", color:"var(--perf)",
+    story:"הגעתם לחדר הבקרה 🎛️ כדי לפתוח את השער האחרון צריך לדעת מה <b>הסתיים ממש עכשיו</b> — ורואים את התוצאה!",
+    rule:"הפעולה נגמרה והתוצאה כאן עכשיו? <b><span class='eng'>have / has</span></b> + פועל בצורה השלישית (<span class='eng'>cleaned, eaten, done</span>). 🎉" }
+];
+
+/* מאגר השאלות: QUESTIONS[track][stageKey]
+   סוגי שאלות:
+     choice — משפט עם חסר, בוחרים מילה
+     pick   — בוחרים את המשפט הנכון מבין שניים
+     build  — בונים משפט מצ'יפים
+     ba     — לפני/אחרי, בוחרים את המשפט שמתאר את התוצאה  */
+const QUESTIONS = {
+easy:{
+ simple:[
+  {t:"choice",s:"I ___ pizza on Fridays.",emo:"🍕",o:["eat","eats","eating"],c:0,say:"I eat pizza on Fridays.",h:"אחרי <span class='eng'>I</span> הפועל נשאר רגיל — בלי <b>s</b>!"},
+  {t:"choice",s:"He ___ football every day.",emo:"⚽",o:["play","plays","playing"],c:1,say:"He plays football every day.",h:"<span class='eng'>He</span> אוהב את האות <b>s</b> — <span class='eng'>he plays</span>."},
+  {t:"choice",s:"She ___ to school every morning.",emo:"🎒",o:["go","goes","going"],c:1,say:"She goes to school every morning.",h:"<span class='eng'>go</span> אחרי <span class='eng'>she</span> הופך ל־<span class='eng'>goes</span> (עם <b>es</b>)."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🐕",o:["My dog run fast.","My dog runs fast."],c:1,say:"My dog runs fast.",h:"<span class='eng'>My dog</span> = הוא אחד, אז הפועל מקבל <b>s</b>."},
+  {t:"choice",s:"We ___ TV in the evening.",emo:"📺",o:["watch","watches","watching"],c:0,say:"We watch TV in the evening.",h:"<span class='eng'>We</span> זה רבים — הפועל נשאר רגיל."},
+  {t:"choice",s:"Dad ___ coffee every morning.",emo:"☕",o:["drink","drinks","drinking"],c:1,say:"Dad drinks coffee every morning.",h:"<span class='eng'>Dad</span> = <span class='eng'>he</span>, אז מוסיפים <b>s</b>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🎮",o:["They plays games.","They play games."],c:1,say:"They play games.",h:"<span class='eng'>They</span> זה הרבה — בלי <b>s</b>!"},
+  {t:"choice",s:"The sun ___ every day.",emo:"☀️",o:["shine","shines","shining"],c:1,say:"The sun shines every day.",h:"<span class='eng'>The sun</span> = <span class='eng'>it</span> — מוסיפים <b>s</b>."},
+  {t:"choice",s:"My friends ___ to music.",emo:"🎵",o:["listen","listens","listening"],c:0,say:"My friends listen to music.",h:"<span class='eng'>friends</span> זה רבים — הפועל בלי <b>s</b>."},
+  {t:"choice",s:"Mom ___ dinner at six.",emo:"🍲",o:["cook","cooks","cooking"],c:1,say:"Mom cooks dinner at six.",h:"<span class='eng'>Mom</span> = <span class='eng'>she</span> — צריך <b>s</b>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🪥",o:["I always brush my teeth.","I always brushes my teeth."],c:0,say:"I always brush my teeth.",h:"אחרי <span class='eng'>I</span> אף פעם לא מוסיפים <b>s</b>."},
+  {t:"choice",s:"Cats ___ milk.",emo:"🐱",o:["like","likes","liking"],c:0,say:"Cats like milk.",h:"<span class='eng'>Cats</span> — הרבה חתולים, בלי <b>s</b> בפועל."},
+  {t:"choice",s:"Anna ___ books every night.",emo:"📚",o:["read","reads","reading"],c:1,say:"Anna reads books every night.",h:"<span class='eng'>Anna</span> = <span class='eng'>she</span> — מוסיפים <b>s</b>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"⏰",o:["He get up at seven.","He gets up at seven."],c:1,say:"He gets up at seven.",h:"<span class='eng'>He</span> תמיד עם <b>s</b> בהווה פשוט."},
+  {t:"choice",s:"You ___ English very well.",emo:"🗣️",o:["speak","speaks","speaking"],c:0,say:"You speak English very well.",h:"אחרי <span class='eng'>you</span> הפועל נשאר רגיל."},
+  {t:"choice",s:"Grandma ___ nice cakes.",emo:"🎂",o:["make","makes","making"],c:1,say:"Grandma makes nice cakes.",h:"<span class='eng'>Grandma</span> = <span class='eng'>she</span> — צריך <b>s</b>."}
+ ],
+ continuous:[
+  {t:"choice",s:"Look! She ___ dancing now.",emo:"💃",live:1,o:["am","is","are"],c:1,say:"Look! She is dancing now.",h:"<span class='eng'>she</span> תמיד עם <span class='eng'><b>is</b></span>."},
+  {t:"choice",s:"They ___ playing right now.",emo:"🎮",live:1,o:["is","are","am"],c:1,say:"They are playing right now.",h:"<span class='eng'>they</span> זה רבים — <span class='eng'><b>are</b></span>."},
+  {t:"choice",s:"I ___ eating an apple now.",emo:"🍎",live:1,o:["am","is","are"],c:0,say:"I am eating an apple now.",h:"<span class='eng'>I</span> תמיד עם <span class='eng'><b>am</b></span>."},
+  {t:"choice",s:"He is ___ in the park now.",emo:"🏃",live:1,o:["runing","running","runs"],c:1,say:"He is running in the park now.",h:"ב־<span class='eng'>run</span> מכפילים את ה־<b>n</b>: <span class='eng'>running</span>."},
+  {t:"build",q:"בנו את המשפט: היא ישנה עכשיו 😴",emo:"😴",live:1,ans:["She","is","sleeping"],chips:["is","She","are","sleeping","sleep"],say:"She is sleeping.",h:"קודם מי (<span class='eng'>She</span>), אחר כך <span class='eng'>is</span>, ואז הפועל עם <b>ing</b>."},
+  {t:"choice",s:"We ___ singing at the moment.",emo:"🎤",live:1,o:["is","are","am"],c:1,say:"We are singing at the moment.",h:"<span class='eng'>we</span> זה רבים — <span class='eng'><b>are</b></span>."},
+  {t:"choice",s:"The kids are ___ in the pool.",emo:"🏊",live:1,o:["swiming","swimming","swims"],c:1,say:"The kids are swimming in the pool.",h:"ב־<span class='eng'>swim</span> מכפילים את ה־<b>m</b>: <span class='eng'>swimming</span>."},
+  {t:"build",q:"בנו את המשפט: הם קופצים עכשיו 🤸",emo:"🤸",live:1,ans:["They","are","jumping"],chips:["are","They","is","jumping","jump"],say:"They are jumping.",h:"<span class='eng'>They</span> + <span class='eng'>are</span> + פועל עם <b>ing</b>."},
+  {t:"choice",s:"The baby ___ crying now.",emo:"👶",live:1,o:["is","are","am"],c:0,say:"The baby is crying now.",h:"תינוק אחד = <span class='eng'>it/he/she</span> — <span class='eng'><b>is</b></span>."},
+  {t:"choice",s:"Mom is ___ a cake right now.",emo:"🍰",live:1,o:["makeing","making","makes"],c:1,say:"Mom is making a cake right now.",h:"ב־<span class='eng'>make</span> מורידים את ה־<b>e</b>: <span class='eng'>making</span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"📺",o:["He is watch TV now.","He is watching TV now."],c:1,say:"He is watching TV now.",h:"אחרי <span class='eng'>is</span> הפועל חייב <b>ing</b>."},
+  {t:"build",q:"בנו את המשפט: אני קורא עכשיו 📖",emo:"📖",live:1,ans:["I","am","reading"],chips:["am","I","is","reading","read"],say:"I am reading.",h:"<span class='eng'>I</span> תמיד עם <span class='eng'>am</span>."},
+  {t:"choice",s:"Now the dog ___ barking!",emo:"🐕",live:1,o:["is","are","am"],c:0,say:"Now the dog is barking!",h:"כלב אחד — <span class='eng'><b>is</b></span>."},
+  {t:"choice",s:"She is ___ a letter at the moment.",emo:"✉️",live:1,o:["writting","writing","writes"],c:1,say:"She is writing a letter at the moment.",h:"ב־<span class='eng'>write</span> מורידים <b>e</b> ומוסיפים <b>ing</b>: <span class='eng'>writing</span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"😴",o:["The cats are sleep now.","The cats are sleeping now."],c:1,say:"The cats are sleeping now.",h:"אחרי <span class='eng'>are</span> חייבים פועל עם <b>ing</b>."},
+  {t:"choice",s:"Look! It ___ raining!",emo:"🌧️",live:1,o:["am","is","are"],c:1,say:"Look! It is raining!",h:"<span class='eng'>It</span> תמיד עם <span class='eng'><b>is</b></span>."}
+ ],
+ perfect:[
+  {t:"ba",q:"מה קרה בחדר? בחרו את המשפט הנכון:",b:"🧦🍕🗑️",a:"✨🛏️✨",o:["I clean my room.","I have cleaned my room!"],c:1,say:"I have cleaned my room!",h:"הפעולה נגמרה והתוצאה כאן — <span class='eng'><b>have</b> + cleaned</span>."},
+  {t:"choice",s:"She ___ finished her homework.",emo:"📝",o:["have","has","is"],c:1,say:"She has finished her homework.",h:"<span class='eng'>she / he / it</span> תמיד עם <span class='eng'><b>has</b></span>."},
+  {t:"choice",s:"I ___ eaten my lunch.",emo:"🍽️",o:["has","have","am"],c:1,say:"I have eaten my lunch.",h:"<span class='eng'>I</span> תמיד עם <span class='eng'><b>have</b></span>."},
+  {t:"choice",s:"They ___ opened the door.",emo:"🚪",o:["has","have","is"],c:1,say:"They have opened the door.",h:"<span class='eng'>they</span> זה רבים — <span class='eng'><b>have</b></span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🚗",o:["He have washed the car.","He has washed the car."],c:1,say:"He has washed the car.",h:"<span class='eng'>He</span> לא לוקח <span class='eng'>have</span> אלא <span class='eng'><b>has</b></span>."},
+  {t:"choice",s:"I have ___ the cake.",emo:"🍰",hint2:"eat →",o:["eat","ate","eaten"],c:2,say:"I have eaten the cake.",h:"<span class='eng'>eat</span> בצורה השלישית זה <span class='eng'><b>eaten</b></span>."},
+  {t:"ba",q:"הכלים היו מלוכלכים… ועכשיו?",b:"🍽️😖",a:"✨🍽️✨",o:["I have washed the dishes!","I wash the dishes."],c:0,say:"I have washed the dishes!",h:"התוצאה כאן עכשיו — <span class='eng'><b>have washed</b></span>."},
+  {t:"choice",s:"We ___ found the key!",emo:"🔑",o:["has","have","are"],c:1,say:"We have found the key!",h:"<span class='eng'>we</span> — <span class='eng'><b>have</b></span>."},
+  {t:"choice",s:"She has ___ her homework.",emo:"📓",hint2:"do →",o:["do","did","done"],c:2,say:"She has done her homework.",h:"<span class='eng'>do</span> בצורה השלישית זה <span class='eng'><b>done</b></span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🤖",o:["The robot has fixed the clock!","The robot have fixed the clock!"],c:0,say:"The robot has fixed the clock!",h:"רובוט אחד = <span class='eng'>it</span> — <span class='eng'><b>has</b></span>."},
+  {t:"choice",s:"Tom ___ lost his shoe.",emo:"👟",o:["have","has","are"],c:1,say:"Tom has lost his shoe.",h:"<span class='eng'>Tom</span> = <span class='eng'>he</span> — <span class='eng'><b>has</b></span>."},
+  {t:"choice",s:"They have ___ the game.",emo:"🏆",hint2:"play →",o:["play","played","playing"],c:1,say:"They have played the game.",h:"פועל רגיל מקבל <b>ed</b>: <span class='eng'>played</span>."},
+  {t:"ba",q:"מה קרה לעץ?",b:"🌱",a:"🌳",o:["The tree has grown!","The tree grow."],c:0,say:"The tree has grown!",h:"התוצאה לפנינו — <span class='eng'><b>has grown</b></span>."},
+  {t:"choice",s:"My cat ___ jumped on the table!",emo:"🐱",o:["have","has","is"],c:1,say:"My cat has jumped on the table!",h:"חתול אחד — <span class='eng'><b>has</b></span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🥤",o:["I have finish my drink.","I have finished my drink."],c:1,say:"I have finished my drink.",h:"אחרי <span class='eng'>have</span> הפועל מקבל <b>ed</b>: <span class='eng'>finished</span>."},
+  {t:"choice",s:"The bus ___ arrived!",emo:"🚌",o:["have","has","are"],c:1,say:"The bus has arrived!",h:"אוטובוס אחד = <span class='eng'>it</span> — <span class='eng'><b>has</b></span>."}
+ ]
+},
+hard:{
+ simple:[
+  {t:"choice",s:"She usually ___ TV after school.",emo:"📺",o:["watch","watches","watching"],c:1,say:"She usually watches TV after school.",h:"פועל שמסתיים ב־<span class='eng'>ch</span> מקבל <b>es</b>: <span class='eng'>watches</span>."},
+  {t:"choice",s:"He ___ like fish.",emo:"🐟",o:["don't","doesn't","isn't"],c:1,say:"He doesn't like fish.",h:"בשלילה עם <span class='eng'>he/she/it</span> משתמשים ב־<span class='eng'><b>doesn't</b></span>."},
+  {t:"choice",s:"___ they live in Haifa?",emo:"🏙️",o:["Do","Does","Are"],c:0,say:"Do they live in Haifa?",h:"בשאלה עם <span class='eng'>they</span> פותחים ב־<span class='eng'><b>Do</b></span>."},
+  {t:"choice",s:"My sister ___ English at university.",emo:"🎓",o:["study","studies","studying"],c:1,say:"My sister studies English at university.",h:"<span class='eng'>y</span> אחרי עיצור הופך ל־<span class='eng'><b>ies</b></span>: <span class='eng'>studies</span>."},
+  {t:"pick",q:"איזו עובדה כתובה נכון?",emo:"💧",o:["Water boils at 100 degrees.","Water is boiling at 100 degrees every day."],c:0,say:"Water boils at 100 degrees.",h:"עובדה קבועה = הווה פשוט, לא <span class='eng'>ing</span>."},
+  {t:"choice",s:"___ your brother play the guitar?",emo:"🎸",o:["Do","Does","Is"],c:1,say:"Does your brother play the guitar?",h:"<span class='eng'>your brother</span> = <span class='eng'>he</span> — פותחים ב־<span class='eng'><b>Does</b></span>."},
+  {t:"choice",s:"We never ___ late to school.",emo:"🏫",o:["arrive","arrives","arriving"],c:0,say:"We never arrive late to school.",h:"<span class='eng'>we</span> — הפועל בלי <b>s</b>, גם עם <span class='eng'>never</span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🏖️",o:["Every summer we go to the beach.","Every summer we are going to the beach."],c:0,say:"Every summer we go to the beach.",h:"<span class='eng'>Every summer</span> = הרגל חוזר ⇒ הווה פשוט."},
+  {t:"choice",s:"The train ___ at eight every morning.",emo:"🚆",o:["leave","leaves","leaving"],c:1,say:"The train leaves at eight every morning.",h:"<span class='eng'>The train</span> = <span class='eng'>it</span> — מוסיפים <b>s</b>."},
+  {t:"choice",s:"They ___ eat meat.",emo:"🥗",o:["doesn't","don't","aren't"],c:1,say:"They don't eat meat.",h:"<span class='eng'>they</span> זה רבים — <span class='eng'><b>don't</b></span>."},
+  {t:"choice",s:"Ann ___ her homework after dinner.",emo:"📗",o:["do","does","doing"],c:1,say:"Ann does her homework after dinner.",h:"<span class='eng'>do</span> אחרי <span class='eng'>she</span> הופך ל־<span class='eng'><b>does</b></span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"💪",o:["He goes to the gym twice a week.","He go to the gym twice a week."],c:0,say:"He goes to the gym twice a week.",h:"<span class='eng'>He</span> + <span class='eng'>go</span> ⇒ <span class='eng'><b>goes</b></span>."},
+  {t:"choice",s:"My parents ___ in a big office.",emo:"🏢",o:["work","works","working"],c:0,say:"My parents work in a big office.",h:"<span class='eng'>parents</span> זה רבים — בלי <b>s</b>."},
+  {t:"choice",s:"The baby ___ cry at night.",emo:"👶",o:["doesn't","don't","isn't"],c:0,say:"The baby doesn't cry at night.",h:"תינוק אחד = <span class='eng'>it</span> — <span class='eng'><b>doesn't</b></span>."},
+  {t:"pick",q:"איזו שאלה נכונה?",emo:"🍫",o:["Does she likes chocolate?","Does she like chocolate?"],c:1,say:"Does she like chocolate?",h:"אחרי <span class='eng'>Does</span> הפועל חוזר לצורה הרגילה — בלי <b>s</b>!"},
+  {t:"choice",s:"Ben and Dan ___ football on Saturdays.",emo:"⚽",o:["play","plays","playing"],c:0,say:"Ben and Dan play football on Saturdays.",h:"שני אנשים = רבים — הפועל בלי <b>s</b>."}
+ ],
+ continuous:[
+  {t:"choice",s:"Be quiet! The baby ___ sleeping.",emo:"🤫",live:1,o:["is","are","am"],c:0,say:"Be quiet! The baby is sleeping.",h:"תינוק אחד — <span class='eng'><b>is</b></span>."},
+  {t:"choice",s:"They are ___ a movie at the moment.",emo:"🎬",live:1,o:["wathcing","watching","watchs"],c:1,say:"They are watching a movie at the moment.",h:"הכתיב הנכון הוא <span class='eng'><b>watching</b></span>."},
+  {t:"choice",s:"Right now I ___ waiting for the bus.",emo:"🚌",live:1,o:["am","is","are"],c:0,say:"Right now I am waiting for the bus.",h:"<span class='eng'>I</span> תמיד עם <span class='eng'><b>am</b></span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🚪",o:["Listen! Someone is knocking on the door.","Listen! Someone knocks on the door."],c:0,say:"Listen! Someone is knocking on the door.",h:"<span class='eng'>Listen!</span> = קורה עכשיו ⇒ <span class='eng'>is + ing</span>."},
+  {t:"choice",s:"He is ___ his bike now.",emo:"🚲",live:1,o:["rideing","riding","rides"],c:1,say:"He is riding his bike now.",h:"ב־<span class='eng'>ride</span> מורידים <b>e</b>: <span class='eng'>riding</span>."},
+  {t:"build",q:"בנו את המשפט: הכלב רץ עכשיו 🐕",emo:"🐕",live:1,ans:["The dog","is","running","now"],chips:["is","running","The dog","are","runing","now"],say:"The dog is running now.",h:"<span class='eng'>The dog</span> + <span class='eng'>is</span> + <span class='eng'>running</span> — מכפילים <b>n</b>."},
+  {t:"choice",s:"___ you doing your homework right now?",emo:"📝",live:1,o:["Do","Are","Is"],c:1,say:"Are you doing your homework right now?",h:"בשאלה של הווה ממושך פותחים ב־<span class='eng'><b>Are</b></span>."},
+  {t:"choice",s:"We are ___ dinner at the moment.",emo:"🍳",live:1,o:["cookking","cooking","cooks"],c:1,say:"We are cooking dinner at the moment.",h:"ב־<span class='eng'>cook</span> לא מכפילים כלום: <span class='eng'>cooking</span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"💡",o:["I am knowing the answer.","I know the answer."],c:1,say:"I know the answer.",h:"פעלים כמו <span class='eng'>know, like, want</span> אף פעם לא מקבלים <span class='eng'>ing</span>!"},
+  {t:"choice",s:"At the moment they ___ not playing outside.",emo:"🌧️",live:1,o:["is","are","am"],c:1,say:"At the moment they are not playing outside.",h:"<span class='eng'>they</span> — <span class='eng'><b>are</b></span>, גם בשלילה."},
+  {t:"choice",s:"She is ___ to the radio now.",emo:"📻",live:1,o:["listenning","listening","listens"],c:1,say:"She is listening to the radio now.",h:"ב־<span class='eng'>listen</span> לא מכפילים <b>n</b>: <span class='eng'>listening</span>."},
+  {t:"build",q:"בנו את המשפט: אני לא ישן 🙃",emo:"🙃",live:1,ans:["I","am","not","sleeping"],chips:["am","not","I","is","sleeping","sleepping"],say:"I am not sleeping.",h:"סדר השלילה: <span class='eng'>I + am + not + sleeping</span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🐦",o:["Look! The birds are flying.","Look! The birds fly now."],c:0,say:"Look! The birds are flying.",h:"<span class='eng'>Look!</span> מסמן שזה קורה עכשיו ⇒ <span class='eng'>are + ing</span>."},
+  {t:"choice",s:"My phone ___ charging right now.",emo:"🔋",live:1,o:["are","is","am"],c:1,say:"My phone is charging right now.",h:"טלפון אחד = <span class='eng'>it</span> — <span class='eng'><b>is</b></span>."},
+  {t:"build",q:"בנו את השאלה: מה את/ה עושה עכשיו? ❓",emo:"❓",live:1,ans:["What","are","you","doing"],chips:["are","you","What","is","doing","do"],say:"What are you doing?",h:"<span class='eng'>What + are + you + doing</span> — פועל השאלה בא לפני הנושא."},
+  {t:"choice",s:"The sun ___ shining today!",emo:"☀️",live:1,o:["are","is","am"],c:1,say:"The sun is shining today!",h:"<span class='eng'>The sun</span> = <span class='eng'>it</span> — <span class='eng'><b>is</b></span>."}
+ ],
+ perfect:[
+  {t:"choice",s:"I have ___ finished my homework!",emo:"✅",o:["just","yesterday","last week"],c:0,say:"I have just finished my homework!",h:"<span class='eng'><b>just</b></span> = ממש עכשיו. זמן עבר סגור לא הולך עם <span class='eng'>have</span>."},
+  {t:"choice",s:"She has ___ eaten. Don't cook for her!",emo:"🍽️",o:["already","yet","ago"],c:0,say:"She has already eaten. Don't cook for her!",h:"<span class='eng'><b>already</b></span> במשפט חיובי, <span class='eng'>yet</span> בשלילה."},
+  {t:"choice",s:"They haven't arrived ___.",emo:"⏳",o:["already","yet","just"],c:1,say:"They haven't arrived yet.",h:"<span class='eng'><b>yet</b></span> מופיע בשלילה ובשאלה, בסוף המשפט."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🎬",o:["I have seen this film yesterday.","I have seen this film."],c:1,say:"I have seen this film.",h:"עם <span class='eng'>have</span> אסור לציין זמן עבר סגור כמו <span class='eng'>yesterday</span>."},
+  {t:"choice",s:"He has ___ three books.",emo:"✍️",hint2:"write →",o:["wrote","written","writing"],c:1,say:"He has written three books.",h:"<span class='eng'>write → wrote → <b>written</b></span> (הצורה השלישית)."},
+  {t:"ba",q:"מה קרה לחדר?",b:"📦🧺😖",a:"✨🪑✨",o:["We have just tidied the room!","We just tidy the room."],c:0,say:"We have just tidied the room!",h:"<span class='eng'>just</span> + <span class='eng'>have</span> = הרגע סיימנו, והתוצאה כאן."},
+  {t:"choice",s:"___ you ever been to London?",emo:"🇬🇧",o:["Have","Has","Are"],c:0,say:"Have you ever been to London?",h:"<span class='eng'>you</span> תמיד עם <span class='eng'><b>have</b></span>."},
+  {t:"choice",s:"Oh no! She has ___ the glass.",emo:"🥛",hint2:"break →",o:["broke","broken","breaking"],c:1,say:"Oh no! She has broken the glass.",h:"<span class='eng'>break → broke → <b>broken</b></span>."},
+  {t:"pick",q:"איזה משפט נכון?",emo:"🖊️",o:["Somebody has taken my pen!","Somebody has took my pen!"],c:0,say:"Somebody has taken my pen!",h:"אחרי <span class='eng'>has</span> באה הצורה השלישית: <span class='eng'><b>taken</b></span>."},
+  {t:"choice",s:"I have never ___ to Paris.",emo:"🗼",hint2:"be →",o:["went","been","going"],c:1,say:"I have never been to Paris.",h:"אומרים <span class='eng'>have <b>been</b> to</span> — לא <span class='eng'>went</span>."},
+  {t:"choice",s:"We ___ known each other for years.",emo:"🤝",o:["has","have","are"],c:1,say:"We have known each other for years.",h:"<span class='eng'>we</span> — <span class='eng'><b>have</b></span>."},
+  {t:"pick",q:"איזו שאלה נכונה?",emo:"⏳",o:["Has she finished yet?","Has she finished yesterday?"],c:0,say:"Has she finished yet?",h:"<span class='eng'>yet</span> מתאים לשאלה; <span class='eng'>yesterday</span> לא הולך עם <span class='eng'>has</span>."},
+  {t:"choice",s:"The chef has ___ a cake.",emo:"🍰",hint2:"make →",o:["made","maked","making"],c:0,say:"The chef has made a cake.",h:"<span class='eng'>make → <b>made</b></span> — לא <span class='eng'>maked</span>."},
+  {t:"ba",q:"מה קרה בחוץ?",b:"🌧️☁️",a:"☀️🌈",o:["The rain has stopped!","The rain has stop!"],c:0,say:"The rain has stopped!",h:"אחרי <span class='eng'>has</span> הפועל מקבל <b>ed</b>: <span class='eng'>stopped</span>."},
+  {t:"choice",s:"I have ___ that book twice.",emo:"📚",hint2:"read →",o:["readed","read","reading"],c:1,say:"I have read that book twice.",h:"<span class='eng'>read</span> לא משתנה בכתיב — אבל נהגה \"רד\"."},
+  {t:"choice",s:"He ___ lost his keys, so he can't drive.",emo:"🔑",o:["have","has","is"],c:1,say:"He has lost his keys, so he can't drive.",h:"<span class='eng'>He</span> — <span class='eng'><b>has</b></span>. התוצאה: אין לו מפתחות עכשיו."}
+ ]
+}};
+
+/* מיני־בוס: לכל שלב תיבות מיון משלו, מהחומר שכבר נלמד */
+const BOSS = {
+easy:[
+ { title:"אתגר מהירות: נכון או לא?", boxes:[{k:"ok",label:"✅ נכון",cls:"b-ok"},{k:"no",label:"❌ לא נכון",cls:"b-no"}],
+   items:[
+    {s:"He plays football.",k:"ok"},{s:"She go to school.",k:"no"},
+    {s:"I eat pizza.",k:"ok"},{s:"My dog run fast.",k:"no"},
+    {s:"We watch TV.",k:"ok"},{s:"Mom cooks dinner.",k:"ok"},
+    {s:"They plays games.",k:"no"},{s:"Cats likes milk.",k:"no"},
+    {s:"Anna reads books.",k:"ok"},{s:"He get up early.",k:"no"}]},
+ { title:"אתגר מהירות: כל יום או ממש עכשיו?", boxes:[{k:"simple",label:"🟡 כל יום",cls:"b-simple"},{k:"cont",label:"🔵 עכשיו",cls:"b-cont"}],
+   items:[
+    {s:"She is dancing now.",k:"cont"},{s:"She dances every day.",k:"simple"},
+    {s:"They are playing right now.",k:"cont"},{s:"They play every Friday.",k:"simple"},
+    {s:"I am eating an apple now.",k:"cont"},{s:"I eat apples every day.",k:"simple"},
+    {s:"Look! The baby is crying.",k:"cont"},{s:"The baby cries every night.",k:"simple"},
+    {s:"Dad is driving at the moment.",k:"cont"},{s:"Dad drives to work.",k:"simple"}]},
+ { title:"אתגר הבוס: שלוש תיבות הזמן!", boxes:[{k:"simple",label:"🟡 Simple",cls:"b-simple"},{k:"cont",label:"🔵 Continuous",cls:"b-cont"},{k:"perf",label:"🟣 Perfect",cls:"b-perf"}],
+   items:[
+    {s:"I have cleaned my room.",k:"perf"},{s:"She is sleeping now.",k:"cont"},
+    {s:"He walks to school every day.",k:"simple"},{s:"They have finished the game.",k:"perf"},
+    {s:"We are singing at the moment.",k:"cont"},{s:"Dad drinks coffee every morning.",k:"simple"},
+    {s:"The cat has jumped on the table.",k:"perf"},{s:"Mom is cooking dinner now.",k:"cont"},
+    {s:"My friends listen to music.",k:"simple"},{s:"The bus has arrived!",k:"perf"},
+    {s:"Look! It is raining.",k:"cont"},{s:"Anna reads every night.",k:"simple"}]}
+],
+hard:[
+ { title:"אתגר מהירות: נכון או לא?", boxes:[{k:"ok",label:"✅ נכון",cls:"b-ok"},{k:"no",label:"❌ לא נכון",cls:"b-no"}],
+   items:[
+    {s:"She usually watches TV.",k:"ok"},{s:"He don't like fish.",k:"no"},
+    {s:"Does she like chocolate?",k:"ok"},{s:"Do your brother play guitar?",k:"no"},
+    {s:"The train leaves at eight.",k:"ok"},{s:"My sister study English.",k:"no"},
+    {s:"We never arrive late.",k:"ok"},{s:"Water boil at 100 degrees.",k:"no"},
+    {s:"The baby doesn't cry at night.",k:"ok"},{s:"Ann do her homework.",k:"no"}]},
+ { title:"אתגר מהירות: הרגל או ברגע זה?", boxes:[{k:"simple",label:"🟡 Simple",cls:"b-simple"},{k:"cont",label:"🔵 Continuous",cls:"b-cont"}],
+   items:[
+    {s:"Listen! Someone is knocking.",k:"cont"},{s:"I know the answer.",k:"simple"},
+    {s:"She rides her bike every Sunday.",k:"simple"},{s:"She is riding her bike now.",k:"cont"},
+    {s:"At the moment they are not playing.",k:"cont"},{s:"They don't play on Mondays.",k:"simple"},
+    {s:"My phone is charging right now.",k:"cont"},{s:"My phone works well.",k:"simple"},
+    {s:"Water boils at 100 degrees.",k:"simple"},{s:"Look! The birds are flying.",k:"cont"}]},
+ { title:"אתגר הבוס הגדול: שלוש תיבות הזמן!", boxes:[{k:"simple",label:"🟡 Simple",cls:"b-simple"},{k:"cont",label:"🔵 Continuous",cls:"b-cont"},{k:"perf",label:"🟣 Perfect",cls:"b-perf"}],
+   items:[
+    {s:"I have just finished my homework.",k:"perf"},{s:"He writes emails every morning.",k:"simple"},
+    {s:"She is watching a movie at the moment.",k:"cont"},{s:"They haven't arrived yet.",k:"perf"},
+    {s:"We are cooking dinner right now.",k:"cont"},{s:"The chef has made a cake.",k:"perf"},
+    {s:"Does she like chocolate?",k:"simple"},{s:"Have you ever been to London?",k:"perf"},
+    {s:"The birds are flying now.",k:"cont"},{s:"My parents work in an office.",k:"simple"},
+    {s:"Somebody has taken my pen!",k:"perf"},{s:"The train leaves at eight.",k:"simple"}]}
+]};
+
+/* חנות */
+const SHOP = {
+ ship:[
+  {id:"engine", ico:"🔥", nm:"מנוע להבה", pr:60},
+  {id:"shield", ico:"🛡️", nm:"מגן כוח",  pr:100},
+  {id:"wings",  ico:"🪽", nm:"כנפי על",   pr:150},
+  {id:"rainbow",ico:"🌈", nm:"צבע קשת",  pr:200}
+ ],
+ gimmy:[
+  {id:"party", ico:"🎉", nm:"כובע מסיבה", pr:40},
+  {id:"cool",  ico:"😎", nm:"משקפי שמש",  pr:70},
+  {id:"crown", ico:"👑", nm:"כתר מלכותי", pr:120}
+ ]
+};
+
+/* משפטי עידוד של גימי */
+const PRAISE = ["יש! ממש מדויק 🎯","וואו, אלוף/ה! ⭐","בול בפוני! 💎","נכון מאוד! ממשיכים 🚀",
+ "מעולה! שעון הזמן מתקן את עצמו ⏰","כל הכבוד! 🔥","פצצה! 💥","בדיוק ככה! 😎","סחתיין! 🌟","אתם על זה! 🛸"];
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $  = s => document.querySelector(s);
+const app = $("#app");
+let timers = [];
+const later = (fn,ms) => { const id=setTimeout(fn,ms); timers.push(id); return id; };
+function clearTimers(){ timers.forEach(clearTimeout); timers=[]; if(bossTick){clearInterval(bossTick); bossTick=null;} }
+function shuffle(a){ const x=a.slice(); for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; }
+function sample(a,n){ return shuffle(a).slice(0,n); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ============================================================
+   STATE — מצב המשחק ושמירה
+   ============================================================ */
+const SAVE_KEY = "gtq_save_v1";
+const FRESH = {
+  crystals:0,
+  unlocked:{easy:0, hard:0},          // אינדקס השלב הגבוה ביותר שנפתח
+  done:{easy:[false,false,false], hard:[false,false,false]},
+  owned:[], equipped:{ship:null, gimmy:null},
+  sound:true, speakAuto:true,
+  track:null,
+  stats:{answered:0, correct:0}
+};
+let S = JSON.parse(JSON.stringify(FRESH));
+let storageOK = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      S = Object.assign(JSON.parse(JSON.stringify(FRESH)), d);
+      S.unlocked = Object.assign({easy:0,hard:0}, d.unlocked||{});
+      S.done     = Object.assign({easy:[false,false,false],hard:[false,false,false]}, d.done||{});
+      S.equipped = Object.assign({ship:null,gimmy:null}, d.equipped||{});
+      S.stats    = Object.assign({answered:0,correct:0}, d.stats||{});
+    }
+  }catch(e){ storageOK=false; }
+}
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }
+  catch(e){ storageOK=false; }
+}
+function award(n){
+  S.crystals += n; save(); paintHud();
+  const g = document.createElement("div");
+  g.className="gain"; g.textContent="+"+n+" 💎";
+  document.body.appendChild(g);
+  setTimeout(()=>g.remove(), 1000);
+}
+function paintHud(){
+  $("#crystalCount").textContent = S.crystals;
+  $("#btnSound").textContent = S.sound ? "🔊" : "🔇";
+  $("#gimmyHat").textContent = S.equipped.gimmy ? (SHOP.gimmy.find(i=>i.id===S.equipped.gimmy)||{}).ico||"" : "";
+}
+
+/* ============================================================
+   AUDIO — צלילים והקראה (ללא קבצים חיצוניים)
+   ============================================================ */
+let actx = null;
+function tone(freq, start, dur, type, vol){
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type||"sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, actx.currentTime+start);
+  g.gain.linearRampToValueAtTime(vol||.18, actx.currentTime+start+.02);
+  g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+start+dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(actx.currentTime+start); o.stop(actx.currentTime+start+dur+.05);
+}
+function sfx(kind){
+  if(!S.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    if(kind==="ok"){ tone(523,0,.16); tone(659,.09,.16); tone(784,.18,.3); }
+    else if(kind==="bad"){ tone(233,0,.2,"triangle",.15); tone(175,.12,.28,"triangle",.15); }
+    else if(kind==="win"){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.4)); }
+    else if(kind==="buy"){ tone(880,0,.1); tone(1175,.08,.2); }
+    else if(kind==="tick"){ tone(660,0,.06,"square",.08); }
+  }catch(e){}
+}
+let voices = [];
+function loadVoices(){ try{ voices = window.speechSynthesis.getVoices()||[]; }catch(e){} }
+if(window.speechSynthesis){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+const canSpeak = !!window.speechSynthesis;
+/* הקראה — תמיד באנגלית בלבד */
+function speak(text){
+  if(!S.sound || !canSpeak || !text) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = .82; u.pitch = 1.05;
+    const v = voices.find(v=>/^en[-_]US/i.test(v.lang)) || voices.find(v=>/^en/i.test(v.lang));
+    if(v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ============================================================
+   גימי — הרובוט המלווה
+   ============================================================ */
+function gimmy(html){
+  const g = $("#gimmy");
+  g.classList.remove("hide");
+  const t = $("#gimmyText");
+  t.innerHTML = html;
+  t.style.animation="none"; void t.offsetWidth; t.style.animation="";
+}
+function gimmyOff(){ $("#gimmy").classList.add("hide"); }
+
+/* ============================================================
+   החללית — SVG עם שדרוגים
+   ============================================================ */
+function shipSVG(size){
+  const eq = S.equipped.ship;
+  const body = eq==="rainbow" ? "url(#rb)" : "#dfe6ff";
+  return `
+  <svg width="${size}" height="${size*1.25}" viewBox="0 0 120 150" aria-hidden="true">
+    <defs>
+      <linearGradient id="rb" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff8fab"/><stop offset="35%" stop-color="#ffd166"/>
+        <stop offset="70%" stop-color="#4cc9f0"/><stop offset="100%" stop-color="#b388ff"/>
+      </linearGradient>
+      <radialGradient id="win"><stop offset="0%" stop-color="#bff3ff"/><stop offset="100%" stop-color="#2b7fd4"/></radialGradient>
+    </defs>
+    ${eq==="shield" ? '<circle cx="60" cy="72" r="56" fill="none" stroke="#4cc9f0" stroke-width="3" stroke-dasharray="7 6" opacity=".85"><animateTransform attributeName="transform" type="rotate" from="0 60 72" to="360 60 72" dur="9s" repeatCount="indefinite"/></circle>' : ""}
+    ${eq==="wings" ? '<path d="M28 88 L2 118 L30 112 Z" fill="#7c4dff"/><path d="M92 88 L118 118 L90 112 Z" fill="#7c4dff"/>' : ""}
+    <path d="M60 8 C82 30 90 60 88 96 L32 96 C30 60 38 30 60 8 Z" fill="${body}" stroke="#8fa0d8" stroke-width="2"/>
+    <path d="M32 96 L14 122 L38 112 Z" fill="#ff6b81"/>
+    <path d="M88 96 L106 122 L82 112 Z" fill="#ff6b81"/>
+    <circle cx="60" cy="52" r="16" fill="url(#win)" stroke="#8fa0d8" stroke-width="2"/>
+    <rect x="46" y="96" width="28" height="12" rx="4" fill="#9aa8d8"/>
+    ${eq==="engine"
+      ? '<path d="M50 108 Q60 148 70 108 Z" fill="#ffb703"><animate attributeName="opacity" values="1;.45;1" dur=".4s" repeatCount="indefinite"/></path><path d="M55 108 Q60 132 65 108 Z" fill="#fff3b0"/>'
+      : '<path d="M52 108 Q60 128 68 108 Z" fill="#ffb703" opacity=".8"/>'}
+  </svg>`;
+}
+
+/* ============================================================
+   SCREENS — ניווט
+   ============================================================ */
+let screenNow = "splash";
+function show(html, name){
+  clearTimers();
+  if(window.speechSynthesis) try{ window.speechSynthesis.cancel(); }catch(e){}
+  screenNow = name;
+  app.innerHTML = `<div class="screen">${html}</div>`;
+  app.scrollIntoView({block:"start"});
+  window.scrollTo(0,0);
+  paintHud();
+}
+
+/* ---------- מסך פתיחה ---------- */
+function scrSplash(){
+  gimmy("שלום! אני <b>גימי</b> 🤖 שעון הזמן של האנגלית התקלקל — בלי הזמנים הנכונים אף אחד לא מבין אף אחד! עולים לחללית?");
+  show(`
+    <div class="hero">
+      <div class="ship-wrap">${shipSVG(140)}</div>
+      <h1 class="title-gradient">מסע בזמן הדקדוקי</h1>
+      <p class="sub en" style="margin-top:-6px">Grammar Time Quest</p>
+    </div>
+    <div class="card center">
+      <p style="font-size:17px;margin:0 0 6px">שלושה זמנים. שלוש תחנות. שעון אחד לתקן.</p>
+      <p class="sub legend" style="margin:0"><span class="tkey">🟡 Present Simple</span><span class="tkey">🔵 Present Continuous</span><span class="tkey">🟣 Present Perfect</span></p>
+    </div>
+    <button class="btn" id="go">🚀 יוצאים למסע!</button>
+    ${S.crystals||S.unlocked.easy||S.unlocked.hard ? `<button class="btn ghost" id="cont">↩️ המשך מאיפה שעצרנו</button>` : ""}
+  `,"splash");
+  $("#go").onclick = scrTrack;
+  if($("#cont")) $("#cont").onclick = ()=>{ S.track = S.track||"easy"; scrMap(); };
+}
+
+/* ---------- בחירת מסלול ---------- */
+function scrTrack(){
+  gimmy("איזה מסלול מתאים לכם? אפשר להחליף בכל רגע — לא נעלב 😄");
+  const done = t => S.done[t].filter(Boolean).length;
+  show(`
+    <h2 class="center">בוחרים מסלול</h2>
+    <p class="sub center">אותן תחנות — רמת קושי שונה.</p>
+    <button class="btn simple" id="easy">🚀 מסלול קל &nbsp;·&nbsp; כיתות ג׳–ו׳</button>
+    <p class="note" style="margin-top:-4px">מילים בסיסיות, משפטים קצרים${done("easy")?` · הושלמו ${done("easy")}/3 תחנות`:""}</p>
+    <button class="btn cont" id="hard" style="margin-top:14px">🛸 מסלול קשה &nbsp;·&nbsp; כיתות ז׳–ט׳</button>
+    <p class="note" style="margin-top:-4px">שלילה ושאלות, פעלים חריגים, <span class="en">just / already / yet</span>${done("hard")?` · הושלמו ${done("hard")}/3 תחנות`:""}</p>
+  `,"track");
+  $("#easy").onclick = ()=>{ S.track="easy"; save(); scrMap(); };
+  $("#hard").onclick = ()=>{ S.track="hard"; save(); scrMap(); };
+}
+
+/* ---------- מפת המסע ---------- */
+function scrMap(){
+  const tr = S.track || "easy"; S.track = tr;
+  const allDone = S.done[tr].every(Boolean);
+  gimmy(allDone
+    ? "כל התחנות הושלמו! 🎉 אפשר לשחק שוב, לנסות את המסלול השני, או לבזבז קריסטלים בחנות 😎"
+    : "בחרו תחנה במפה. כל תחנה נפתחת אחרי שמסיימים את הקודמת 🗺️");
+  const rows = STAGES.map((st,i)=>{
+    const open = i <= S.unlocked[tr];
+    const fin  = S.done[tr][i];
+    return `<button class="station s${i+1} ${open?"":"locked"}" data-i="${i}" ${open?"":"disabled"}>
+      <span class="emo">${open?st.emo:"🔒"}</span>
+      <span class="txt">
+        <span class="name">${i+1}. ${st.name}</span><br>
+        <span class="tense">${st.tense}</span>
+      </span>
+      <span class="status">${fin?"⭐":open?"▶️":""}</span>
+    </button>`;
+  }).join("");
+  show(`
+    <div class="center" style="margin-bottom:6px">
+      <div class="ship-wrap">${shipSVG(96)}</div>
+      <h2 style="margin:0">מפת המסע</h2>
+      <p class="sub">מסלול ${tr==="easy"?"קל 🚀":"קשה 🛸"} · <a href="#" id="sw" style="color:var(--gold)">החלפה</a></p>
+    </div>
+    ${rows}
+    ${allDone?`<button class="btn" id="vic" style="margin-top:14px">🏆 מסך הניצחון</button>`:""}
+    <button class="btn ghost" id="shop2">🛍️ חנות השדרוגים</button>
+  `,"map");
+  app.querySelectorAll(".station").forEach(b=>{
+    b.onclick = ()=>{ if(!b.disabled) scrIntro(+b.dataset.i); };
+  });
+  $("#sw").onclick = e=>{ e.preventDefault(); scrTrack(); };
+  $("#shop2").onclick = scrShop;
+  if($("#vic")) $("#vic").onclick = ()=>scrVictory(true);
+}
+
+/* ============================================================
+   STAGE — מנוע השאלות
+   ============================================================ */
+let R = null;
+
+function scrIntro(stageIdx){
+  const st = STAGES[stageIdx], tr = S.track;
+  const clsMap = {simple:"s", continuous:"c", perfect:"p"};
+  gimmy("קראו את <b>כלל הזהב</b> — הוא כל מה שצריך לזכור בתחנה הזאת ✨");
+  show(`
+    <div class="center"><div class="big">${st.emo}</div>
+      <h2 style="color:${st.color};margin:0">${st.name}</h2>
+      <p class="sub en" style="margin:2px 0 10px">${st.tense}</p></div>
+    <div class="card"><p style="margin:0;font-size:17px">${st.story}</p></div>
+    <div class="rule ${clsMap[st.key]}"><b>⭐ כלל הזהב:</b><br>${st.rule}</div>
+    <button class="btn ${st.btn}" id="start">▶️ מתחילים! (10 שאלות)</button>
+    <button class="btn ghost" id="back">🗺️ חזרה למפה</button>
+  `,"intro");
+  $("#back").onclick = scrMap;
+  $("#start").onclick = ()=>{
+    const bank = QUESTIONS[tr][st.key];
+    R = { tr, stageIdx, st, qs: sample(bank, Math.min(10,bank.length)),
+          idx:0, firstTry:true, correct:0, earned:0, streak:0 };
+    renderQ();
+  };
+}
+
+function mult(){ return R.tr==="hard" ? 1.5 : 1; }
+
+function qHead(){
+  const st = R.st;
+  return `<div class="qhead">
+      <span class="qcount" dir="ltr">${R.idx+1} / ${R.qs.length}</span>
+      <span class="bar ${st.cls}"><i style="width:${(R.idx/R.qs.length)*100}%"></i></span>
+      <span class="qcount">💎 ${R.earned}</span>
+    </div>`;
+}
+
+function renderQ(){
+  const q = R.qs[R.idx], st = R.st;
+  R.firstTry = true;
+  gimmy(st.rule);
+  let mid = "", opts = "";
+
+  if(q.t==="choice"){
+    const parts = q.s.split("___");
+    mid = `<div class="card center">
+        <div class="scene ${q.live?"live":""}">${q.emo||st.emo}</div>
+        ${q.hint2?`<div class="pill" style="font-size:15px" dir="ltr">${esc(q.hint2)}</div>`:""}
+        <div class="sentence en">${esc(parts[0])}<span class="blank">?</span>${esc(parts[1]||"")}</div>
+      </div>`;
+    opts = q.o.map((o,i)=>`<button class="opt en" dir="ltr" data-i="${i}">${esc(o)}</button>`).join("");
+  }
+  else if(q.t==="pick"){
+    mid = `<div class="card center">
+        <div class="scene">${q.emo||st.emo}</div>
+        <p style="font-size:19px;font-weight:800;margin:4px 0 0">${q.q}</p>
+      </div>`;
+    opts = q.o.map((o,i)=>`<button class="opt en" dir="ltr" data-i="${i}">${esc(o)}</button>`).join("");
+  }
+  else if(q.t==="ba"){
+    mid = `<div class="card center">
+        <p style="font-size:18px;font-weight:800;margin:0 0 6px">${q.q}</p>
+        <div class="ba" id="ba">
+          <span class="before">${q.b}</span><span class="arrow">⬅️</span><span class="after">${q.a}</span>
+        </div>
+      </div>`;
+    opts = q.o.map((o,i)=>`<button class="opt en" dir="ltr" data-i="${i}">${esc(o)}</button>`).join("");
+  }
+  else if(q.t==="build"){
+    mid = `<div class="card center">
+        <div class="scene ${q.live?"live":""}">${q.emo||st.emo}</div>
+        <p style="font-size:18px;font-weight:800;margin:4px 0">${q.q}</p>
+        <div class="slot" id="slot"></div>
+        <div class="chips" id="chips">${shuffle(q.chips).map(c=>
+          `<button class="chip" data-w="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      </div>`;
+    opts = `<button class="btn ${st.btn}" id="check" disabled>✔️ בדיקה</button>`;
+  }
+
+  show(`${qHead()}${mid}<div class="opts" id="opts">${opts}</div>
+        <div id="fb" class="center" style="min-height:52px"></div>`, "quiz");
+
+  if(q.t==="ba"){ later(()=>{ const b=$("#ba"); if(b) b.classList.add("done"); sfx("tick"); }, 1100); }
+  if(q.t==="build") wireBuild(q); else wireOpts(q);
+}
+
+function wireOpts(q){
+  app.querySelectorAll(".opt").forEach(b=>{
+    b.onclick = ()=>{
+      const i = +b.dataset.i;
+      if(i===q.c){ b.classList.add("correct"); good(q); }
+      else{
+        b.classList.add("wrong"); b.disabled = true;
+        bad(q);
+      }
+    };
+  });
+}
+
+function wireBuild(q){
+  const slot = $("#slot"), chips = $("#chips"), check = $("#check");
+  const chosen = [];
+  const refresh = ()=>{
+    slot.innerHTML = chosen.map((w,i)=>`<button class="chip inslot" data-p="${i}">${esc(w)}</button>`).join("");
+    slot.querySelectorAll(".chip").forEach(c=>{
+      c.onclick = ()=>{
+        const w = chosen.splice(+c.dataset.p,1)[0];
+        const src = [...chips.querySelectorAll(".chip.used")].find(x=>x.dataset.w===w);
+        if(src) src.classList.remove("used");
+        refresh();
+      };
+    });
+    check.disabled = chosen.length !== q.ans.length;
+  };
+  chips.querySelectorAll(".chip").forEach(c=>{
+    c.onclick = ()=>{
+      if(chosen.length >= q.ans.length) return;
+      chosen.push(c.dataset.w); c.classList.add("used"); sfx("tick"); refresh();
+    };
+  });
+  check.onclick = ()=>{
+    const ok = chosen.length===q.ans.length && chosen.every((w,i)=>w===q.ans[i]);
+    if(ok){ slot.style.borderColor="var(--ok)"; good(q); }
+    else{
+      slot.style.borderColor="var(--bad)";
+      slot.style.animation="none"; void slot.offsetWidth; slot.style.animation="shake .38s";
+      bad(q);
+      later(()=>{
+        chosen.length = 0;
+        chips.querySelectorAll(".chip").forEach(c=>c.classList.remove("used"));
+        slot.style.borderColor=""; refresh();
+      }, 900);
+    }
+  };
+  refresh();
+}
+
+function good(q){
+  sfx("ok");
+  S.stats.answered++; S.stats.correct++;
+  R.correct += R.firstTry ? 1 : 0;
+  let n = Math.round((R.firstTry ? 10 : 3) * mult());
+  R.streak = R.firstTry ? R.streak+1 : 0;
+  let bonusTxt = "";
+  if(R.streak===3){ n += Math.round(15*mult()); bonusTxt = " <b>רצף של 3! בונוס 🔥</b>"; }
+  if(R.streak===5){ n += Math.round(30*mult()); bonusTxt = " <b>רצף של 5!! בונוס ענק 💥</b>"; }
+  R.earned += n; award(n);
+  gimmy(pick(PRAISE) + bonusTxt + `<br><span class="eng">${esc(q.say)}</span>`);
+  if(S.speakAuto) speak(q.say);
+  app.querySelectorAll(".opt,.chip,#check").forEach(b=>b.disabled=true);
+  $("#fb").innerHTML = `${canSpeak?`<button class="speaker" id="rp" title="שמיעה חוזרת">🔊</button>`:""}
+     <button class="btn small ${R.st.btn}" id="next">הבא ➡️</button>`;
+  if($("#rp")) $("#rp").onclick = ()=>speak(q.say);
+  $("#next").onclick = nextQ;
+  later(nextQ, 2600);
+}
+
+function bad(q){
+  sfx("bad");
+  S.stats.answered++;
+  R.firstTry = false; R.streak = 0; save();
+  gimmy(`כמעט! 💡 ${q.h}<br>נסו שוב 🙂`);
+}
+
+function nextQ(){
+  clearTimers();
+  R.idx++;
+  if(R.idx < R.qs.length) renderQ();
+  else scrBoss();
+}
+
+/* ============================================================
+   BOSS — אתגר מהירות
+   ============================================================ */
+let bossTick = null;
+
+function scrBoss(){
+  const cfg = BOSS[R.tr][R.stageIdx];
+  const secs = R.tr==="hard" ? 30 : 45;
+  /* בחירת 5 משפטים עם כיסוי של כל תיבה */
+  const byKey = {};
+  cfg.boxes.forEach(b=>byKey[b.k] = shuffle(cfg.items.filter(i=>i.k===b.k)));
+  let items = cfg.boxes.map(b=>byKey[b.k].pop()).filter(Boolean);
+  const rest = shuffle(cfg.items.filter(i=>!items.includes(i)));
+  while(items.length < 5 && rest.length) items.push(rest.pop());
+  items = shuffle(items);
+
+  gimmy(`אתגר מהירות! ⏱️ לוחצים על משפט, ואז על התיבה המתאימה. יש ${secs} שניות — קדימה!`);
+  show(`
+    <h2 class="center" style="margin-bottom:2px">⏱️ ${cfg.title}</h2>
+    <div class="timer" id="timer"><span>⏳</span><span class="t" id="tsec">${secs}</span><span>שניות</span></div>
+    <div id="cards">${items.map((it,i)=>
+      `<button class="bosscard en" dir="ltr" data-i="${i}" data-k="${it.k}">${esc(it.s)}</button>`).join("")}</div>
+    <div class="boxes" id="boxes">${cfg.boxes.map(b=>
+      `<button class="box ${b.cls}" data-k="${b.k}">${b.label}<span class="cnt">0</span></button>`).join("")}</div>
+    <p class="note">טיפ: אפשר גם לגרור עם העכבר 🖱️</p>
+  `,"boss");
+
+  let left = secs, placed = 0, sel = null, over = false;
+  const tsec = $("#tsec"), tel = $("#timer");
+
+  const finish = win=>{
+    if(over) return; over = true;
+    clearInterval(bossTick); bossTick=null;
+    if(win){ sfx("win"); const b=Math.round(50*mult()); R.earned+=b; award(b); completeStage(); }
+    else{ sfx("bad"); scrBossFail(); }
+  };
+  bossTick = setInterval(()=>{
+    left--; tsec.textContent = Math.max(0,left);
+    if(left<=10) tel.classList.add("warn");
+    if(left<=5 && left>0) sfx("tick");
+    if(left<=0) finish(false);
+  },1000);
+
+  const select = c=>{
+    if(over) return;
+    app.querySelectorAll(".bosscard").forEach(x=>x.classList.remove("sel"));
+    if(sel===c){ sel=null; return; }
+    sel = c; c.classList.add("sel");
+  };
+  const drop = (box, card)=>{
+    if(over || !card) return;
+    if(card.dataset.k === box.dataset.k){
+      sfx("ok"); box.classList.add("flash-ok");
+      later(()=>box.classList.remove("flash-ok"),450);
+      card.classList.add("gone"); placed++;
+      const cnt = box.querySelector(".cnt");
+      cnt.textContent = (+cnt.textContent)+1;
+      sel = null;
+      if(placed === items.length) later(()=>finish(true), 350);
+    }else{
+      sfx("bad"); box.classList.add("flash-bad");
+      later(()=>box.classList.remove("flash-bad"),450);
+      card.classList.remove("sel"); sel = null;
+      gimmy("לא שם 😅 תסתכלו על מילות הסימן במשפט!");
+    }
+  };
+
+  app.querySelectorAll(".bosscard").forEach(c=>{
+    c.onclick = ()=>select(c);
+    c.draggable = true;
+    c.ondragstart = e=>{ sel=c; e.dataTransfer.setData("text/plain","1"); };
+  });
+  app.querySelectorAll(".box").forEach(b=>{
+    b.onclick = ()=>{ if(sel) drop(b,sel); else gimmy("קודם בוחרים משפט 👆 ואז לוחצים על התיבה."); };
+    b.ondragover = e=>{ e.preventDefault(); b.classList.add("hot"); };
+    b.ondragleave = ()=>b.classList.remove("hot");
+    b.ondrop = e=>{ e.preventDefault(); b.classList.remove("hot"); drop(b,sel); };
+  });
+}
+
+function scrBossFail(){
+  gimmy("כמעט! ⏰ הזמן נגמר — אבל אין שום בעיה, מנסים שוב ומצליחים 💪");
+  show(`
+    <div class="center"><div class="big">⏰</div>
+      <h2>הזמן נגמר!</h2>
+      <p class="sub">כל הקריסטלים שאספתם נשארו אצלכם 💎</p></div>
+    <button class="btn" id="again">🔁 ניסיון נוסף באתגר</button>
+    <button class="btn ghost" id="rep">📚 חזרה על השאלות</button>
+    <button class="btn ghost" id="map">🗺️ חזרה למפה</button>
+  `,"bossfail");
+  $("#again").onclick = scrBoss;
+  $("#rep").onclick = ()=>scrIntro(R.stageIdx);
+  $("#map").onclick = scrMap;
+}
+
+/* ---------- סיום שלב ---------- */
+function completeStage(){
+  const tr = R.tr, i = R.stageIdx;
+  S.done[tr][i] = true;
+  if(i+1 <= 2) S.unlocked[tr] = Math.max(S.unlocked[tr], i+1);
+  save();
+  const all = S.done[tr].every(Boolean);
+  later(()=> all ? scrVictory(false) : scrReward(), 600);
+}
+
+function scrReward(){
+  const st = R.st, nextI = R.stageIdx+1;
+  const acc = Math.round((R.correct / R.qs.length)*100);
+  gimmy(`תחנה ${R.stageIdx+1} הושלמה! ⭐ חלק משעון הזמן תוקן${nextI<=2?" — ממשיכים לתחנה הבאה?":"!"}`);
+  show(`
+    <div class="center"><div class="medal">🏅</div>
+      <h2 style="color:${st.color}">${st.name} — הושלמה!</h2></div>
+    <div class="card">
+      <div class="stat"><span>קריסטלים בתחנה</span><b>💎 ${R.earned}</b></div>
+      <div class="stat"><span>נכון בניסיון ראשון</span><b>${R.correct} / ${R.qs.length} (${acc}%)</b></div>
+      <div class="stat"><span>סה״כ קריסטלים</span><b>💎 ${S.crystals}</b></div>
+    </div>
+    ${nextI<=2?`<button class="btn ${STAGES[nextI].btn}" id="next">➡️ לתחנה הבאה: ${STAGES[nextI].name}</button>`:""}
+    <button class="btn ghost" id="shop">🛍️ חנות השדרוגים</button>
+    <button class="btn ghost" id="map">🗺️ חזרה למפה</button>
+  `,"reward");
+  if($("#next")) $("#next").onclick = ()=>scrIntro(nextI);
+  $("#shop").onclick = scrShop;
+  $("#map").onclick = scrMap;
+}
+
+function scrVictory(revisit){
+  if(!revisit) sfx("win");
+  const tr = S.track;
+  const acc = S.stats.answered ? Math.round(S.stats.correct/S.stats.answered*100) : 0;
+  const medal = acc>=90?"🥇":acc>=75?"🥈":"🥉";
+  const other = tr==="easy"?"hard":"easy";
+  const otherDone = S.done[other].every(Boolean);
+  gimmy("עשינו את זה!! 🎉 שעון הזמן של האנגלית עובד שוב — וזה בזכותכם 🤖💙");
+  show(`
+    <div class="center">
+      <div class="ship-wrap">${shipSVG(120)}</div>
+      <h1 class="title-gradient">שעון הזמן תוקן! ⏰</h1>
+      <div class="medal">${medal}</div>
+      <p class="sub">סיימתם את כל שלוש התחנות במסלול ${tr==="easy"?"הקל 🚀":"הקשה 🛸"}</p>
+    </div>
+    <div class="card">
+      <div class="stat"><span class="tkey">🟡 Present Simple</span><b>✔️ הושלם</b></div>
+      <div class="stat"><span class="tkey">🔵 Present Continuous</span><b>✔️ הושלם</b></div>
+      <div class="stat"><span class="tkey">🟣 Present Perfect</span><b>✔️ הושלם</b></div>
+      <div class="stat"><span>דיוק כללי</span><b>${acc}%</b></div>
+      <div class="stat"><span>קריסטלים</span><b>💎 ${S.crystals}</b></div>
+    </div>
+    ${otherDone?"":`<button class="btn" id="oth">${other==="hard"?"🛸 לנסות את המסלול הקשה":"🚀 למסלול הקל"}</button>`}
+    <button class="btn ghost" id="shop">🛍️ חנות השדרוגים</button>
+    <button class="btn ghost" id="map">🗺️ חזרה למפה</button>
+  `,"victory");
+  if($("#oth")) $("#oth").onclick = ()=>{ S.track=other; save(); scrMap(); };
+  $("#shop").onclick = scrShop;
+  $("#map").onclick = scrMap;
+}
+
+/* ============================================================
+   SHOP — חנות השדרוגים
+   ============================================================ */
+let shopTab = "ship";
+function scrShop(){
+  gimmy(`יש לכם <b>💎 ${S.crystals}</b> קריסטלים. הפריטים הם רק ליופי — אבל איזה יופי 😎`);
+  const list = SHOP[shopTab].map(it=>{
+    const owned = S.owned.includes(it.id);
+    const on = S.equipped[shopTab]===it.id;
+    let btn;
+    if(!owned) btn = `<button data-a="buy" data-id="${it.id}" ${S.crystals<it.pr?"disabled":""}>קנייה 💎${it.pr}</button>`;
+    else if(on) btn = `<button class="off" data-a="off" data-id="${it.id}">הסרה</button>`;
+    else btn = `<button data-a="on" data-id="${it.id}">לבישה</button>`;
+    return `<div class="item ${owned?"owned":""} ${on?"on":""}">
+      <div class="ico">${it.ico}</div><div class="nm">${it.nm}</div>
+      <div class="pr">${owned?"✔️ נרכש":"💎 "+it.pr}</div>${btn}</div>`;
+  }).join("");
+  show(`
+    <div class="center">${shipSVG(110)}<h2 style="margin:0">🛍️ חנות השדרוגים</h2>
+      <p class="sub">💎 ${S.crystals} קריסטלים</p></div>
+    <div class="tabs">
+      <button class="tab ${shopTab==="ship"?"on":""}" data-t="ship">🚀 החללית</button>
+      <button class="tab ${shopTab==="gimmy"?"on":""}" data-t="gimmy">🤖 גימי</button>
+    </div>
+    <div class="shopgrid">${list}</div>
+    <button class="btn ghost" id="map" style="margin-top:16px">🗺️ חזרה למפה</button>
+  `,"shop");
+  app.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ shopTab=t.dataset.t; scrShop(); });
+  app.querySelectorAll(".item button").forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.id, a = b.dataset.a;
+      const it = SHOP[shopTab].find(x=>x.id===id);
+      if(a==="buy"){
+        if(S.crystals < it.pr) return;
+        S.crystals -= it.pr; S.owned.push(id); S.equipped[shopTab]=id; sfx("buy");
+        gimmy(`קנייה מוצלחת! ${it.ico} ${it.nm} עליכם 🎉`);
+      }
+      else if(a==="on"){ S.equipped[shopTab]=id; sfx("tick"); }
+      else { S.equipped[shopTab]=null; sfx("tick"); }
+      save(); scrShop();
+    };
+  });
+  $("#map").onclick = scrMap;
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function scrSettings(){
+  gimmy("כאן אפשר לכוון את הקול ואת ההקראה ⚙️");
+  show(`
+    <h2 class="center">⚙️ הגדרות</h2>
+    <div class="card">
+      <div class="stat"><span>🔊 צלילים והקראה</span><b>${S.sound?"פועל":"כבוי"}</b></div>
+      <button class="btn ghost" id="snd">${S.sound?"🔇 כיבוי הקול":"🔊 הפעלת הקול"}</button>
+      ${canSpeak?`
+      <div class="stat" style="margin-top:10px"><span>🗣️ הקראה אוטומטית של המשפט הנכון</span><b>${S.speakAuto?"פועלת":"כבויה"}</b></div>
+      <button class="btn ghost" id="auto">${S.speakAuto?"כיבוי ההקראה האוטומטית":"הפעלת ההקראה האוטומטית"}</button>`
+      :`<p class="note">הדפדפן הזה לא תומך בהקראה — שאר המשחק עובד רגיל 🙂</p>`}
+    </div>
+    <div class="card">
+      <div class="stat"><span>שאלות שנענו</span><b>${S.stats.answered}</b></div>
+      <div class="stat"><span>תשובות נכונות</span><b>${S.stats.correct}</b></div>
+      <div class="stat"><span>קריסטלים</span><b>💎 ${S.crystals}</b></div>
+      ${storageOK?"":`<p class="note">⚠️ הדפדפן חוסם שמירה — ההתקדמות תישמר רק עד סגירת החלון.</p>`}
+    </div>
+    <button class="btn ghost" id="reset" style="border-color:var(--bad);color:var(--bad)">🗑️ התחלה מחדש (מוחק הכל)</button>
+    <button class="btn ghost" id="map">🗺️ חזרה למפה</button>
+  `,"settings");
+  $("#snd").onclick = ()=>{ S.sound=!S.sound; if(!S.sound&&canSpeak) try{speechSynthesis.cancel();}catch(e){} save(); scrSettings(); };
+  if($("#auto")) $("#auto").onclick = ()=>{ S.speakAuto=!S.speakAuto; save(); scrSettings(); };
+  $("#map").onclick = scrMap;
+  $("#reset").onclick = ()=>{
+    if(!confirm("למחוק את כל ההתקדמות, הקריסטלים והפריטים?")) return;
+    if(!confirm("בטוחים? אי אפשר לבטל את זה.")) return;
+    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+    S = JSON.parse(JSON.stringify(FRESH));
+    save(); scrSplash();
+  };
+}
+
+/* ============================================================
+   HUD + הפעלה
+   ============================================================ */
+$("#btnHome").onclick = ()=>{
+  if(screenNow==="quiz" || screenNow==="boss"){
+    if(!confirm("לצאת באמצע? השאלות של התחנה יתחילו מהתחלה.")) return;
+  }
+  S.track ? scrMap() : scrSplash();
+};
+$("#btnShop").onclick  = scrShop;
+$("#btnSet").onclick   = scrSettings;
+$("#btnSound").onclick = ()=>{
+  S.sound = !S.sound;
+  if(!S.sound && canSpeak) try{ speechSynthesis.cancel(); }catch(e){}
+  else sfx("tick");
+  save(); paintHud();
+};
+
+load(); paintHud(); scrSplash();
+</script>
+</body>
+</html>
